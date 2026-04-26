@@ -1,11 +1,11 @@
 # CWCS - Corpus-Wide Causal Scoring Framework
 
-A framework for identifying causal Gene-Disease relationships using multilayer network centrality (CWCS-Net) combined with truth-discovery scoring (CWCS-TD).
-
+We develop a method to infer Corpus-Wide Causal Score (CWCS) of a gene-disease (G-D) pair by integrating two pieces of evidence:
+(i) network-based causal signals in a prior gene regulatory network, quantified as a CWCS-Net score using an existing multilayer network centrality algorithm; and (ii) corpus-wide literature evidence, quantified as a CWCS-TD (TD for Truth Discovery) score using a newly-developed TD algorithm.
 ## Project Structure
 
 ```
-CWCS_git/
+CWCS/
 ├── application/                                # Real-world application
 │   ├── AD/                                     # Alzheimer's disease
 │   │   ├── run_AD.py                           # Entry point
