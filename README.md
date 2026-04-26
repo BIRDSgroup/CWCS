@@ -53,8 +53,8 @@ CWCS/
 ## Installation
 
 ```bash
-git clone https://github.com/<user>/CWCS.git CWCS_git
-cd CWCS_git
+git clone https://github.com/BIRDSgroup/CWCS.git
+cd CWCS
 pip install -r requirements.txt
 ```
 
