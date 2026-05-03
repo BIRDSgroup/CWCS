@@ -42,8 +42,10 @@ CWCS/
 │   │   ├── final_results_RRF_fusion.csv                    # Scaled scores for all methods + RRF variants (from evaluate)
 │   │   └── overall_classification_matrix_RRF_fusion.csv    # Per-method Precision/Recall/F1/PR-AUC at optimal threshold (from evaluate)
 │   └── llm_results/                            # GPT-4o and MMedLlama-3 baselines
-│       ├── GPT-4o_results.csv
-│       └── MMedLlama_3_results.csv
+│       ├── GPT-4o_results.csv                  # Causal score per gene-disease pair (with-CRED)
+│       ├── GPT-4o_logs.jsonl                   # Raw GPT-4o JSON responses (audit trail)
+│       ├── MMedLlama_3_results.csv             # MMedLlama-3 causal scores
+│       └── MMedLlama_3_logs.jsonl              # Raw MMedLlama-3 responses (audit trail)
 │
 ├── requirements.txt
 ├── LICENSE
@@ -57,6 +59,58 @@ git clone https://github.com/BIRDSgroup/CWCS.git
 cd CWCS
 pip install -r requirements.txt
 ```
+
+## External data
+
+Two external data sources are used by the pipeline. Neither is redistributed in this repository — `data/omnipath_gene_regulatory_network.tsv` is shipped as a 3-edge placeholder so the code runs out of the box; reproduce the full pipeline as follows.
+
+### OmniPath (gene regulatory network)
+
+The full OmniPath gene-gene network is fetched directly from the OmniPath REST API. The query, filtering, and normalisation logic are encapsulated in `fetch_omnipath_network()` inside `code/calculate_pagerank_rrf.py`.
+
+```python
+# From the project root, in Python:
+import pandas as pd
+from code.calculate_pagerank_rrf import fetch_omnipath_network
+
+# Use the gene set from the bibliometric corpus
+df = pd.read_csv(
+    'data/complete_data_bibliometrics_with_all_diseases_biobert_svm_prediction_updated.tsv',
+    sep='\t'
+)
+unique_genes = df['Symbol'].dropna().astype(str).unique()
+
+fetch_omnipath_network(unique_genes, 'data/omnipath_gene_regulatory_network.tsv')
+```
+
+URL and query parameters used:
+
+```
+https://omnipathdb.org/interactions
+  ?datasets=tf_target,omnipath,pathwayextra,kinaseextra
+  &directed=1
+  &genesymbols=1
+  &fields=sources
+  &format=tsv
+```
+
+The downloaded interactions are filtered to genes present in `unique_genes`, and the per-edge `n_sources` (number of databases agreeing on the interaction) is normalised to a confidence score in (0, 1] via `score = n_sources / max(n_sources)`. The resulting file overwrites the placeholder at `data/omnipath_gene_regulatory_network.tsv` with three columns: `source_gene`, `target_gene`, `score`.
+
+### OMIM (gene-disease validation labels)
+
+The OMIM positive labels (the `label` column in the bibliometric TSVs) come from `genemap2.txt`, which is **access-gated** — you must register and obtain download permission at:
+
+```
+https://omim.org/downloads
+```
+
+Once approved, OMIM provides a personalised download link to fetch `genemap2.txt`. Place the file alongside the bibliometric TSV and merge it as follows:
+
+1. Parse `genemap2.txt` to extract `(MIM Number, Gene Symbol, Phenotype)` rows for each of the 10 validation diseases (and for AD/PD in the rich corpora).
+2. For each row in the bibliometric TSV, set `label = 1` if the gene `Symbol` appears in the OMIM gene list for that disease's MIM phenotype, otherwise `label = 0`.
+3. Save the merged TSV. The bibliometric files in `data/` and `application/{AD,PD}/` already include the merged `label` column.
+
+The merge step is documented in `code/AD_complete_data_generation.ipynb` and `code/PD_complete_data_generation.ipynb`. The same procedure was applied to all 10 diseases in the OMIM validation corpus.
 
 ## Usage
 
