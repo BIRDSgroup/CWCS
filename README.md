@@ -30,7 +30,7 @@ CWCS/
 ├── data/                                       # Shared input data (OMIM validation corpus)
 │   ├── complete_data_bibliometrics_with_all_diseases_biobert_svm_prediction_updated.tsv
 │   ├── cred_doc_causality_with_preds.csv       # CRED-labeled sentences with BioBERT+SVM predictions (input for CWCS_TD)
-│   └── omnipath_gene_regulatory_network.tsv
+│   └── omnipath_gene_regulatory_network.tsv    # Originally based on OmniPath data, but here mentioned a simulated network due to OmniPath redistribution restrictions.
 │
 ├── results/                                    # OMIM validation results (10 diseases)
 │   ├── cwcs_output/
