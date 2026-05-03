@@ -1,0 +1,4 @@
+source_gene	target_gene	score
+Gene3	Gene2	0.7
+Gene1	Gene4	0.4
+Gene2	Gene5	0.6
