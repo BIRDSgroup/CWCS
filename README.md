@@ -24,8 +24,8 @@ CWCS/
 │   ├── AD_complete_data_generation.ipynb       # Generate AD data (PubMed -> Pubtator -> BioBERT+SVM -> bibliometrics)
 │   ├── PD_complete_data_generation.ipynb       # Same pipeline for PD
 │   ├── CWCS_TD.ipynb                           # CWCS-TD truth-discovery: learns reliability weights (beta) and per-gene VQ*
-│   ├── CWCS_algo_and_plot_code.ipynb
-│   └── LLM_Inference_All_disease.ipynb
+│   ├── LLM_Inference_All_disease.ipynb
+│   
 │
 ├── data/                                       # Shared input data (OMIM validation corpus)
 │   ├── complete_data_bibliometrics_with_all_diseases_biobert_svm_prediction_updated.tsv
